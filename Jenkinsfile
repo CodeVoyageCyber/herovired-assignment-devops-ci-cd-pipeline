@@ -56,24 +56,4 @@ pipeline {
         }
     }
 
-    post {
-        success {
-            script {
-                if (env.BUILD_EMAIL_RECIPIENT?.trim()) {
-                    emailext to: env.BUILD_EMAIL_RECIPIENT,
-                        subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                        body: "Build, tests, and any eligible deployment passed. ${env.BUILD_URL}"
-                }
-            }
-        }
-        failure {
-            script {
-                if (env.BUILD_EMAIL_RECIPIENT?.trim()) {
-                    emailext to: env.BUILD_EMAIL_RECIPIENT,
-                        subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                        body: "The pipeline failed. Review the console output: ${env.BUILD_URL}console"
-                }
-            }
-        }
-    }
 }

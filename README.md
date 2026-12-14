@@ -6,7 +6,7 @@ A Flask CRUD application for student records stored in MongoDB. This fork includ
 
 ### Task 1: Jenkins CI/CD pipeline
 
-The Jenkins pipeline has Build, Test, and Deploy to staging stages. It is configured to react to GitHub pushes and sends success or failure email through Jenkins' Email Extension plugin.
+The Jenkins pipeline has Build, Test, and Deploy to staging stages. Its GitHub push trigger is defined in the [Jenkinsfile](Jenkinsfile). Automated email notifications are not configured.
 
 Files:
 
@@ -33,12 +33,14 @@ stage('Test') {
 }
 ```
 
-The full [Jenkinsfile](Jenkinsfile) also contains the `main`-branch staging deploy, GitHub push trigger, and email notifications.
+The full [Jenkinsfile](Jenkinsfile) also contains the `main`-branch staging deploy and GitHub push trigger.
 
 
 ### Task 2: GitHub Actions CI/CD pipeline
 
 The [Flask CI/CD workflow](.github/workflows/flask-ci-cd.yml) installs Python dependencies, runs pytest against a MongoDB service container, and compiles the app. It deploys to staging on pushes to `staging` and to production for version tags beginning with `v` (for example, `v1.0.0`). The deployment script uses SSH and `rsync`.
+
+**Automation is currently disabled for this repository in GitHub Actions settings.** The workflow definitions remain available as assignment artifacts, but GitHub will not start them until Actions is re-enabled in the repository settings.
 
 The workflow gates deployments on a passing CI job:
 
@@ -60,7 +62,7 @@ See the complete [GitHub Actions workflow](.github/workflows/flask-ci-cd.yml) an
 
 1. Forked the supplied project to [CodeVoyageCyber/flask_Practice](https://github.com/CodeVoyageCyber/flask_Practice) and cloned that fork locally.
 2. Reviewed the Flask app, its requirements, and its existing pytest tests to determine what the pipelines need.
-3. Added a root-level [Jenkinsfile](Jenkinsfile) with dependency installation, pytest, staging deployment on `main`, and email notifications.
+3. Added a root-level [Jenkinsfile](Jenkinsfile) with dependency installation, pytest, and staging deployment on `main`.
 4. Added the [GitHub Actions workflow](.github/workflows/flask-ci-cd.yml) for CI, staging deploys from `staging`, and production deploys from version tags.
 5. Added [scripts/deploy.sh](scripts/deploy.sh) to perform SSH-based deployments with host key checking.
 6. Documented the prerequisites, secrets, and run steps here.
@@ -72,7 +74,7 @@ Jenkins was not installed or run, and no Jenkins screenshots are included. After
 ### Prerequisites
 
 - A Jenkins controller and agent with Git, Python 3, `python3 -m venv`, `rsync`, and network access to GitHub and the staging server.
-- Jenkins plugins: Pipeline, GitHub, SSH Agent, and Email Extension.
+- Jenkins plugins: Pipeline, GitHub, and SSH Agent.
 - MongoDB running on the Jenkins agent at `mongodb://127.0.0.1:27017/test_student_db`. The tests insert and remove records in this test database.
 - A staging server reachable over SSH. Create the target directory and a `flask-practice` systemd service on that server. The service should run the app from the deployment directory and restart after each deploy.
 - The staging account needs permission to write to the deployment directory and restart the service.
@@ -84,10 +86,9 @@ Jenkins was not installed or run, and no Jenkins screenshots are included. After
 2. In GitHub, configure a webhook to the Jenkins GitHub webhook endpoint (`/github-webhook/`). Enable push events. The Jenkinsfile also declares the GitHub push trigger.
 3. Add an SSH private key credential with ID `staging-ssh-key`.
 4. Set the following environment variables for the Jenkins agent/job: `STAGING_HOST`, `STAGING_USER`, and `STAGING_PATH`.
-5. Configure Jenkins SMTP under **Manage Jenkins → System**. Set `BUILD_EMAIL_RECIPIENT` in the job/agent environment and verify the Email Extension plugin can send mail.
-6. Run the pipeline. Check the Build and Test stages; on `main`, a passing test stage proceeds to Deploy to staging. Post-build email is sent on success or failure when a recipient is configured.
+5. Run the pipeline. Check the Build and Test stages; on `main`, a passing test stage proceeds to Deploy to staging.
 
-The Jenkins pipeline source is [Jenkinsfile](Jenkinsfile). The `main` branch deployment uses the Jenkins SSH Agent plugin and the `rsync`/SSH tools installed on the agent.
+The Jenkins pipeline source is [Jenkinsfile](Jenkinsfile). The `main` branch deployment uses the Jenkins SSH Agent plugin and the `rsync`/SSH tools installed on the agent. Email notification steps were removed.
 
 ## GitHub Actions setup and run steps
 
