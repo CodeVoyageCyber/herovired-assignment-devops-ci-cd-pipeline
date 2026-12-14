@@ -16,7 +16,13 @@ sudo pip install --upgrade pip
 sudo pip install -r requirements.txt black pylint bandit pytest pytest-html
 
 # Ensure .env exists
-echo -e "MONGO_URI=mongodb+srv://mohan:Herovired123@herovired.f3do4.mongodb.net/studentDB\nSECRET_KEY=your-secret-key" > .env
+: "${MONGO_URI:?Set MONGO_URI in the environment before starting the app}"
+: "${SECRET_KEY:?Set SECRET_KEY in the environment before starting the app}"
+umask 077
+cat > .env <<EOF
+MONGO_URI=$MONGO_URI
+SECRET_KEY=$SECRET_KEY
+EOF
 
 # Run app
 sudo nohup python3 app.py --host=0.0.0.0 --port=5000 > flask.log 2>&1 &
